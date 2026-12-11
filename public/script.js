@@ -179,94 +179,102 @@ for (const button of topicButtons) {
 }
 
 
-/* 04 | ЛОКАЛЬНЫЕ ЛАЙКИ И ИСХОДНЫЕ СТАТЬИ */
+/* 04 | ОБМЕН ДАННЫМИ С СЕРВЕРОМ */
 
-const storedLikes = readSetting('rts:local-likes', []);
-const likedPosts = new Set(Array.isArray(storedLikes) ? storedLikes.filter(id => typeof id === 'string') : []);
-function withLocalLike(post) {
-    const liked = likedPosts.has(post.id);
-    return { ...post, liked, likes: liked ? 1 : 0 };
-}
-
-function changeLike(post, button) {
-    if (likedPosts.has(post.id)) likedPosts.delete(post.id);
-    else likedPosts.add(post.id);
-    post.liked = likedPosts.has(post.id);
-    post.likes = post.liked ? 1 : 0;
-    writeSetting('rts:local-likes', [...likedPosts]);
-    updateLike(button, post);
-}
-
-posts = starterPosts.map(withLocalLike);
-renderPosts();
-
-/* 05 | ФОРМА И LOCALSTORAGE */
-
+const postsUrl = '/api/posts';
 const postForm = document.querySelector('#post-form');
 const formStatus = document.querySelector('#form-status');
-const storageKey = 'rts:posts';
+const submit = postForm.querySelector('button[type="submit"]');
+submit.disabled = true;
 
-function readUserPosts() {
-    const saved = readSetting(storageKey, []);
-    if (!Array.isArray(saved)) return [];
-    const ids = new Set();
-    const result = [];
-    for (const post of saved) {
-        if (typeof post?.id !== 'string' || !/^user-[\da-f-]{36}$/.test(post.id)
-            || ids.has(post.id) || typeof post.title !== 'string' || typeof post.text !== 'string'
-            || post.title.length < 5 || post.title.length > 160 || post.text.length < 20 || post.text.length > 5000
-            || typeof post.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(post.date)
-            || Number.isNaN(Date.parse(post.date)) || !Array.isArray(post.tags)
-            || post.tags.length > 12 || post.tags.some(tag => typeof tag !== 'string' || tag.length > 180)) continue;
-        ids.add(post.id);
-        result.push(makeUserPost(post));
+async function requestJson(url, options = {}) {
+    const { method = 'GET', body } = options;
+    let response;
+    try {
+        response = await fetch(url, {
+            method,
+            ...(body === undefined ? {} : {
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            }),
+        });
+    } catch {
+        throw new Error('Нет связи с локальным сервером.');
     }
+    const result = await response.json().catch(() => null);
+    if (!response.ok) throw new Error(result?.error || 'Сервер вернул HTTP ' + response.status + '.');
+    if (result === null) throw new Error('Сервер вернул некорректные данные.');
     return result;
 }
 
-function makeUserPost({ id, title, text, date, tags }) {
-    const summary = Array.from(text.replace(/\s+/g, ' '));
-    const excerpt = summary.length > 144 ? summary.slice(0, 144).join('') + '…' : summary.join('');
-    return { id, title, text, date, tags, category: 'Сообщество', summary: excerpt, image: '', sources: [] };
+async function loadPosts() {
+    showStatus(feedStatus, 'Загружаем публикации…');
+    try {
+        const result = await requestJson(postsUrl);
+        if (!Array.isArray(result)) throw new Error('Сервер вернул некорректный список.');
+        posts = result;
+        renderPosts();
+        showStatus(feedStatus);
+        submit.disabled = false;
+    } catch (error) {
+        showStatus(feedStatus, error.message + ' Обновите страницу для повторной попытки.');
+    }
 }
 
-function localDate() {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return now.getFullYear() + '-' + month + '-' + day;
+async function changeLike(post, button) {
+    if (pendingLikes.has(post.id)) return;
+    pendingLikes.add(post.id);
+    updateLike(button, post);
+    showStatus(feedStatus);
+    try {
+        const result = await requestJson(postsUrl + '/' + encodeURIComponent(post.id) + '/like', {
+            method: 'PATCH',
+            body: { liked: !post.liked },
+        });
+        post.liked = result.liked;
+        post.likes = result.likes;
+    } catch (error) {
+        showStatus(feedStatus, error.message);
+    } finally {
+        pendingLikes.delete(post.id);
+        const card = document.getElementById('post-' + post.id);
+        const current = card?.querySelector('[data-action="like"]');
+        if (current) updateLike(current, post);
+    }
 }
 
-let userPosts = readUserPosts();
-posts.unshift(...userPosts.map(withLocalLike));
-renderPosts();
+/* 05 | ФОРМА И ВАЛИДАЦИЯ */
 
-postForm.addEventListener('submit', event => {
+postForm.addEventListener('submit', async event => {
     event.preventDefault();
-    const data = new FormData(postForm);
-    const title = data.get('title').trim();
-    const text = data.get('text').trim();
-    const rawTags = data.get('tags').trim();
-    if (title.length < 5 || text.length < 20) {
-        showStatus(formStatus, 'Минимум 5 символов для заголовка и 20 для текста.');
+    if (submit.disabled) return;
+    const form = new FormData(postForm);
+    const title = form.get('title').trim();
+    const text = form.get('text').trim();
+    const tags = form.get('tags').trim();
+    if (title.length < 5 || text.length < 10) {
+        showStatus(formStatus, 'Минимум 5 символов для заголовка и 10 для текста.');
         return;
     }
-    if (title.length > 160 || text.length > 5000 || rawTags.length > 180) {
+    if (title.length > 160 || text.length > 5000 || tags.length > 180) {
         showStatus(formStatus, 'Сократите заголовок, текст или теги.');
         return;
     }
-    const tags = [...new Set(rawTags.split(',').map(tag => tag.trim()).filter(Boolean))].slice(0, 12);
-    const post = makeUserPost({ id: 'user-' + crypto.randomUUID(), title, text, date: localDate(), tags });
-    const next = [post, ...userPosts];
-    if (!writeSetting(storageKey, next)) {
-        showStatus(formStatus, 'Браузер не смог сохранить публикацию в LocalStorage.');
-        return;
+    submit.disabled = true;
+    showStatus(formStatus, 'Сохраняем публикацию…');
+    try {
+        const created = await requestJson(postsUrl, { method: 'POST', body: { title, text, tags } });
+        posts.unshift(created);
+        expandedPosts.add(created.id);
+        resetSearch();
+        renderPosts();
+        postForm.reset();
+        showStatus(formStatus, 'Публикация добавлена.');
+    } catch (error) {
+        showStatus(formStatus, error.message);
+    } finally {
+        submit.disabled = false;
     }
-    userPosts = next;
-    posts.unshift(withLocalLike(post));
-    resetSearch();
-    expandedPosts.add(post.id);
-    renderPosts();
-    postForm.reset();
-    showStatus(formStatus, 'Публикация добавлена.');
 });
+
+loadPosts();

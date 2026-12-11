@@ -1,6 +1,6 @@
 {
   "name": "rts-strategy-hub",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Учебный журнал о стратегиях",
   "main": "server.js",
   "scripts": {
@@ -14,6 +14,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "express": "5.3.0"
+    "express": "5.3.0",
+    "sqlite3": "6.0.1"
   }
 }

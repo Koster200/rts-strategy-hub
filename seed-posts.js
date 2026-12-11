@@ -1,6 +1,6 @@
 /* 01 | РЕДАКЦИОННЫЕ ПУБЛИКАЦИИ */
 
-const starterPosts = [
+module.exports = [
     {
         "id": "dune-ii",
         "title": "Как Dune II задала правила жанра",
@@ -95,5 +95,3 @@ const starterPosts = [
         "sources": []
     }
 ];
-
-if (typeof module !== 'undefined') module.exports = starterPosts;
