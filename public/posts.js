@@ -95,3 +95,5 @@ const starterPosts = [
         "sources": []
     }
 ];
+
+if (typeof module !== 'undefined') module.exports = starterPosts;
