@@ -44,7 +44,7 @@
             <section id="journal" class="journal" aria-labelledby="journal-title">
                 <div class="section-head">
                     <h2 id="journal-title">Публикации</h2>
-
+                    <a class="section-action" href="#add-post">+ Добавить статью</a>
                 </div>
                 <div class="search-panel">
                     <label class="sr-only" for="search">Поиск публикаций</label>
@@ -74,7 +74,19 @@
                     <h2>О проекте</h2>
                     <p>Учебный журнал о стратегиях в реальном времени. В материалах есть ссылки на источники, а обложки созданы для проекта.</p>
                 </section>
-
+                <section id="add-post" class="panel contribution">
+                    <h2>Новая публикация</h2>
+                    <form id="post-form">
+                        <label for="post-title">Заголовок</label>
+                        <input id="post-title" name="title" required minlength="5" maxlength="160">
+                        <label for="post-text">Текст</label>
+                        <textarea id="post-text" name="text" required minlength="20" maxlength="5000" rows="5"></textarea>
+                        <label for="post-tags">Теги через запятую <small>(необязательно)</small></label>
+                        <input id="post-tags" name="tags" maxlength="180">
+                        <button class="action" type="submit">Добавить статью <span aria-hidden="true">+</span></button>
+                        <p id="form-status" role="status" hidden></p>
+                    </form>
+                </section>
             </aside>
         </div>
     </main>
