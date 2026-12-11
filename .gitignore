@@ -1,0 +1,6 @@
+node_modules/
+blog.db
+blog.db-*
+.env
+.env.*
+*.log

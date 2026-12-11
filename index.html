@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="RTS | Strategy Hub — учебный журнал об истории, механиках и сообществе стратегий в реальном времени.">
+    <title>RTS | Strategy Hub</title>
+    <link rel="icon" type="image/png" href="assets/images/favicon.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 01 | НАВИГАЦИЯ -->
+    <a class="skip-link" href="#journal">К публикациям</a>
+    <header class="site-header" id="top">
+        <div class="wrap header-inner">
+            <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span><span>RTS <span class="brand-divider">/</span> Strategy Hub</span></a>
+            <nav aria-label="Основное меню">
+                <ul class="nav-list">
+                    <li><a href="#journal">Журнал</a></li>
+                    <li><a href="#topics">Рубрики</a></li>
+                    <li><a href="#about">О проекте</a></li>
+                </ul>
+            </nav>
+            <button id="theme" class="button-quiet theme-button" type="button" aria-pressed="true"><span aria-hidden="true">☼</span> <span data-theme-label>Светлая тема</span></button>
+        </div>
+    </header>
+
+    <!-- 02 | ОБЛОЖКА И ЖУРНАЛ -->
+    <main>
+        <section class="hero" aria-labelledby="hero-title">
+            <figure class="hero-media">
+                <img src="assets/images/landscape.webp" alt="Горная долина с рекой и поселением в сумерках" width="1536" height="1024" fetchpriority="high">
+                <figcaption class="sr-only">Оригинальная иллюстрация RTS | Strategy Hub.</figcaption>
+            </figure>
+            <div class="wrap hero-copy">
+                <p class="eyebrow"><span aria-hidden="true"></span> Журнал о стратегиях</p>
+                <h1 id="hero-title">Стратегия<br>в реальном времени</h1>
+                <p class="hero-brief">История RTS, устройство матчей и игры, которые меняли жанр. От первых баз в Dune II до современных стратегий.</p>
+                <a class="action hero-action" href="#journal">Читать журнал <span aria-hidden="true">↓</span></a>
+            </div>
+        </section>
+
+        <div class="wrap journal-layout">
+            <section id="journal" class="journal" aria-labelledby="journal-title">
+                <div class="section-head">
+                    <h2 id="journal-title">Публикации</h2>
+
+                </div>
+                <div class="search-panel">
+                    <label class="sr-only" for="search">Поиск публикаций</label>
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <input type="search" id="search" placeholder="Поиск по названию, тексту или тегу" autocomplete="off">
+                </div>
+                <p id="feed-status" role="status" hidden></p>
+                <div id="posts" class="post-list">
+                    <noscript>Для загрузки публикаций нужен JavaScript.</noscript>
+                </div>
+            </section>
+
+            <!-- 03 | РУБРИКИ И О ПРОЕКТЕ -->
+            <aside class="sidebar" aria-label="Навигация по журналу">
+
+                <section id="topics" class="panel">
+                    <h2>Рубрики</h2>
+                    <ul class="topic-list">
+                        <li><button type="button" data-topic="История" aria-pressed="false"><span aria-hidden="true">◫</span>История<span class="topic-arrow" aria-hidden="true">↗</span></button></li>
+                        <li><button type="button" data-topic="Киберспорт" aria-pressed="false"><span aria-hidden="true">◇</span>Киберспорт<span class="topic-arrow" aria-hidden="true">↗</span></button></li>
+                        <li><button type="button" data-topic="Современные RTS" aria-pressed="false"><span aria-hidden="true">↗</span>Современные RTS<span class="topic-arrow" aria-hidden="true">↗</span></button></li>
+                        <li><button type="button" data-topic="Механики" aria-pressed="false"><span aria-hidden="true">⊞</span>Механики<span class="topic-arrow" aria-hidden="true">↗</span></button></li>
+                        <li><button type="button" data-topic="Мнения" aria-pressed="false"><span aria-hidden="true">▤</span>Мнения<span class="topic-arrow" aria-hidden="true">↗</span></button></li>
+                    </ul>
+                </section>
+                <section id="about" class="panel about">
+                    <h2>О проекте</h2>
+                    <p>Учебный журнал о стратегиях в реальном времени. В материалах есть ссылки на источники, а обложки созданы для проекта.</p>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+    <footer class="site-footer">
+        <div class="wrap footer-inner">
+            <span>RTS / Strategy Hub</span>
+            <span>Учебный проект по веб-технологиям</span>
+            <a href="#top">Наверх ↑</a>
+        </div>
+    </footer>
+    <script src="posts.js" defer></script>
+    <script src="script.js" defer></script>
+</body>
+</html>
